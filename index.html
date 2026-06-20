@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Birthday Celebration — Esi Mensah</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght=0,400;0,500;0,600;1,400&family=EB+Garamond:ital,wght=0,400;0,500;1,400&family=Great+Vibes&family=Tangerine:wght=700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --EMERALD: #1E3F20;
+            --EMERALD-DARK: #112613;
+            --EMERALD-PALE: #EAF0EB;
+            --GOLD: #9A8256;
+            --CREAM: #FAF6EE;
+            --CHARCOAL: #2E2E2A;
+        }
+        
+        * { box-sizing: border-box; }
+        
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow-x: hidden;
+            background-color: #d1cbd4;
+            font-family: 'Times New Roman', Times, serif;
+        }
+
+        /* ============ SCREEN 1: 3D True Full-Bleed Envelope Container ============ */
+        #envelope-screen {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 100;
+            transition: opacity 2.2s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+        }
+        
+        #envelope-screen.dismissed {
+            opacity: 0;
+            pointer-events: none;
+        }
+        
+        #canvas-container {
+            width: 100%;
+            height: 100%;
+            display: block;
+        }
+        
+        #invited-overlay {
+            position: absolute;
+            left: 0; right: 0;
+            top: 12%; 
+            text-align: center;
+            font-family: 'Great Vibes', cursive;
+            font-size: clamp(28px, 6vw, 42px); 
+            color: var(--CREAM); 
+            opacity: 0.95;
+            pointer-events: none;
+            transition: opacity 0.4s ease;
+            text-shadow: 1px 2px 4px rgba(17, 38, 19, 0.6);
+            user-select: none;
+            letter-spacing: 2px;
+        }
+        
+        #invited-overlay.faded { opacity: 0; }
+        
+        #hint-text {
+            position: absolute;
+            bottom: 6%;
+            width: 100%;
+            text-align: center;
+            color: var(--CREAM);
+            font-size: 13px;
+            letter-spacing: 4px;
+            text-transform: uppercase;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            user-select: none;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+            animation: pulseHint 2.5s infinite ease-in-out;
+        }
+
+        @keyframes pulseHint {
+            0%, 100% { opacity: 0.5; }
+            50% { opacity: 0.95; }
+        }
+
+        /* ============ SCREEN 2: RSVP Dynamic Interface Flow ============ */
+        #app-screen {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 32px 16px;
+            position: relative;
+            overflow: hidden;
+            background: var(--CREAM);
+            font-family: 'Cormorant Garamond', Georgia, serif;
+        }
+        
+        .fade-up { animation: fadeUp 1.2s cubic-bezier(0.22, 1, 0.36, 1) both; }
+        @keyframes fadeUp { 
+            from { opacity: 0; transform: translateY(35px); } 
+            to { opacity: 1; transform: translateY(0); } 
+        }
+        
+        .btn-tap { transition: transform 0.1s ease, background-color 0.2s ease; }
+        .btn-tap:active { transform: scale(0.98); }
+        
+        input:focus, textarea:focus { 
+            outline: 2px solid var(--EMERALD); 
+            outline-offset: 1px; 
+            background: #fff !important;
+        }
+
+        .card-container {
+            width: 100%;
+            max-width: 460px;
+            background: #fff;
+            border-radius: 4px;
+            box-shadow: 0 30px 60px -20px rgba(30,63,32,0.25), 0 0 0 1px rgba(154,130,86,0.1);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .solid-bar-top { height: 4px; background: var(--EMERALD); }
+        .solid-bar-bottom { height: 4px; background: var(--GOLD); }
+        .card-content { padding: 20px 36px 36px; position: relative; }
+
+        .back-nav-container {
+            display: flex;
+            justify-content: flex-start;
+            margin-bottom: 14px;
+            height: 20px;
+        }
+        .back-btn {
+            background: none;
+            border: none;
+            font-family: 'EB Garamond', serif;
+            font-size: 13px;
+            letter-spacing: 0.05em;
+            color: #8A8278;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 0;
+            transition: color 0.2s ease;
+            opacity: 0;
+            pointer-events: none;
+        }
+        .back-btn.visible {
+            opacity: 1;
+            pointer-events: auto;
+        }
+        .back-btn:hover {
+            color: var(--GOLD);
+        }
+
+        .progress-wrapper { margin-bottom: 22px; }
+        .progress-bg { height: 5px; background: #eee7dc; border-radius: 99px; overflow: hidden; position: relative; }
+        .progress-fill { width: 0%; height: 100%; background: var(--EMERALD); transition: width 0.6s cubic-bezier(0.22, 1, 0.36, 1); border-radius: 99px; }
+
+        .eyebrow { font-family: 'EB Garamond', serif; font-size: 11px; letter-spacing: 0.28em; text-transform: uppercase; color: var(--EMERALD-DARK); text-align: center; margin-bottom: 10px; }
+        .input-style { width: 100%; padding: 12px; border: 1px solid #ddd6cc; border-radius: 3px; font-family: 'EB Garamond', serif; font-size: 16px; color: var(--CHARCOAL); background: #FCFAF5; transition: all 0.2s ease; }
+        .label-style { font-family: 'EB Garamond', serif; font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--EMERALD-DARK); margin-bottom: 6px; display: block; }
+
+        .step-panel { display: none; text-align: center; }
+        .step-panel.active { display: block; }
+        .left-align { text-align: left; }
+
+        .stepper { display: inline-flex; align-items: center; border: 1px solid var(--EMERALD); border-radius: 3px; background: #FCFAF5; }
+        .stepper button { width: 40px; height: 38px; border: none; background: transparent; font-size: 20px; color: var(--EMERALD-DARK); cursor: pointer; display: flex; align-items: center; justify-content: center; }
+        .stepper button:hover { background: rgba(30, 63, 32, 0.1); }
+        .stepper span { width: 36px; text-align: center; font-size: 16px; color: var(--CHARCOAL); font-weight: 600; }
+
+        .submit-btn { width: 100%; background: var(--EMERALD); color: #fff; border: none; padding: 15px; font-family: 'EB Garamond', serif; font-size: 14px; letter-spacing: 0.12em; text-transform: uppercase; border-radius: 2px; cursor: pointer; box-shadow: 0 4px 12px rgba(30, 63, 32, 0.15); }
+        .submit-btn:hover { filter: brightness(1.15); }
+        .submit-btn:disabled { background: #b2b8b3; cursor: not-allowed; box-shadow: none; filter: none; }
+    </style>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+</head>
+<body>
+
+    <div id="envelope-screen" role="button" aria-label="Open invitation">
+        <div id="canvas-container"></div>
+        <p id="invited-overlay">You are invited</p>
+        <div id="hint-text">⚜ TAP TO UNVEIL INVITATION ⚜</div>
+    </div>
+
+    <div id="app-screen">
+        <svg width="120" height="120" viewBox="0 0 24 24" fill="none" stroke="#1E3F20" stroke-width="1" style="position: absolute; top: -30px; left: -30px; opacity: 0.1; transform: rotate(20deg);" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v8M8 12h8"/></svg>
+        <svg width="140" height="140" viewBox="0 0 24 24" fill="none" stroke="#9A8256" stroke-width="1" style="position: absolute; bottom: -40px; right: -40px; opacity: 0.08; transform: rotate(-150deg);" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><path d="M12 8v8M8 12h8"/></svg>
+
+        <div id="main-card" class="card-container">
+            <div class="solid-bar-top"></div>
+            <div class="card-content">
+
+                <div class="back-nav-container">
+                    <button id="global-back-btn" class="back-btn" onclick="handleBackNavigation()">
+                        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"></line><polyline points="12 19 5 12 12 5"></polyline></svg> Back
+                    </button>
+                </div>
+
+                <div class="progress-wrapper">
+                    <div class="progress-bg"><div id="progress-bar" class="progress-fill"></div></div>
+                </div>
+
+                <div id="step-greeting" class="step-panel active">
+                    <div class="eyebrow">Cheers to 30 Years</div>
+                    <h1 style="font-family: 'Tangerine', cursive; font-size: 72px; line-height: 0.9; margin: 10px 0 6px; color: var(--EMERALD); user-select: none;">Esi Mensah</h1>
+                    <div style="width: 50px; height: 1px; background: var(--GOLD); margin: 16px auto;"></div>
+                    <p style="font-size: 18px; color: var(--CHARCOAL); line-height: 1.6; margin: 0 0 4px;">Dear Friend,</p>
+                    <p style="font-size: 16px; color: #5C5C56; line-height: 1.7; margin: 0 0 30px;">I'm turning thirty! Please join me for an evening of fine food, great music, and celebration as I welcome this milestone year.</p>
+
+                    <div style="font-family: 'EB Garamond', serif; font-size: 14px; color: var(--EMERALD-DARK); margin-bottom: 32px; display: flex; flex-direction: column; gap: 8px; align-items: center;">
+                        <span style="display: inline-flex; align-items: center; gap: 8px;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg> Saturday, 15th August 2026 at 7:00 PM
+                        </span>
+                        <span style="display: inline-flex; align-items: center; gap: 8px;">
+                            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path><circle cx="12" cy="10" r="3"></circle></svg> Skybar 25, Accra
+                        </span>
+                    </div>
+
+                    <button class="submit-btn btn-tap" style="background: var(--GOLD); box-shadow: 0 4px 12px rgba(154,130,86,0.15);" onclick="goToStage('attending')">RSVP Online</button>
+                </div>
+
+                <div id="step-attending" class="step-panel">
+                    <div class="eyebrow">Response Requested</div>
+                    <h2 style="font-size: 26px; color: var(--CHARCOAL); font-weight: 500; margin-bottom: 28px;">Will you celebrate with us?</h2>
+
+                    <div style="display: flex; flex-direction: column; gap: 14px;">
+                        <button class="btn-tap" onclick="chooseAttending(true)" style="border: 1.5px solid var(--EMERALD); background: var(--EMERALD-PALE); border-radius: 3px; padding: 20px 18px; display: flex; align-items: center; gap: 14px; cursor: pointer; text-align: left; width: 100%;">
+                            <span style="width: 34px; height: 34px; border-radius: 50%; background: var(--EMERALD); display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true"><polyline points="20 6 9 17 4 12"></polyline></svg>
+                            </span>
+                            <span>
+                                <div style="font-size: 18px; color: var(--EMERALD-DARK); font-weight: 600;">Count Me In!</div>
+                                <div style="font-size: 13px; color: #435445; font-family: 'EB Garamond', serif;">Ready to raise a glass</div>
+                            </span>
+                        </button>
+
+                        <button class="btn-tap" onclick="chooseAttending(false)" style="border: 1.5px solid #ddd6cc; background: #fff; border-radius: 3px; padding: 20px 18px; display: flex; align-items: center; gap: 14px; cursor: pointer; text-align: left; width: 100%;">
+                            <span style="width: 34px; height: 34px; border-radius: 50%; background: #7A7267; display: flex; align-items: center; justify-content: center; flex-shrink: 0;">
+                                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="3" aria-hidden="true"><line x1="18" y1="6" x2="6" y2="18"></line><line x1="6" y1="6" x2="18" y2="18"></line></svg>
+                            </span>
+                            <span>
+                                <div style="font-size: 18px; color: #5C554B; font-weight: 600;">Regretfully Declines</div>
+                                <div style="font-size: 13px; color: #8a8278; font-family: 'EB Garamond', serif;">Toasting from afar</div>
+                            </span>
+                        </button>
+                    </div>
+                </div>
+
+                <div id="step-details" class="step-panel left-align">
+                    <div class="eyebrow" style="text-align: center;">Fantastic News</div>
+                    <h2 style="font-size: 22px; color: var(--CHARCOAL); font-weight: 500; margin-bottom: 24px; text-align: center;">Just a few quick details</h2>
+
+                    <div style="margin-bottom: 20px;">
+                        <label class="label-style">Attending Count (including you)</label>
+                        <div class="stepper">
+                            <button type="button" onclick="changeGuestCount(-1)" aria-label="Decrease guest count">−</button>
+                            <span id="guest-count-label" aria-live="polite">1</span>
+                            <button type="button" onclick="changeGuestCount(1)" aria-label="Increase guest count">+</button>
+                        </div>
+                    </div>
+
+                    <div id="dynamic-guests"></div>
+
+                    <div style="margin-bottom: 16px;">
+                        <label for="dietary-input" class="label-style">Dietary Notes / Allergies (optional)</label>
+                        <input id="dietary-input" class="input-style" placeholder="e.g. Vegetarian, Gluten Free">
+                    </div>
+                    <div style="margin-bottom: 28px;">
+                        <label for="song-input" class="label-style">Your absolute favorite dance floor anthem (optional)</label>
+                        <input id="song-input" class="input-style" placeholder="Artist — Title">
+                    </div>
+
+                    <button id="details-submit-btn" class="submit-btn btn-tap" onclick="submitForm(true)">Confirm RSVP</button>
+                </div>
+
+                <div id="step-note" class="step-panel">
+                    <div class="eyebrow">Miss You Already</div>
+                    <h2 style="font-size: 22px; color: var(--CHARCOAL); font-weight: 500; margin-bottom: 20px;">Send a birthday note</h2>
+                    <textarea id="
